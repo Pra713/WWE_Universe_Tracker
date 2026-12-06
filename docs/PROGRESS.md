@@ -49,10 +49,12 @@ Use this file to track progress across sessions. Update the status and notes aft
 - [x] Implement "Start a New Show" picker from `shows.csv` and dynamic "Add Match to Latest Show" form (defaults: `Normal`, `2` teams × `1` wrestler, optional reward, 3-state winner, optional note)
 - [x] Add UI helper & AppTest smoke coverage (`tests/test_ui_components.py`) — verified with `pytest`, `ruff check .`, and `streamlit run app.py`
 
-### Step 5: Full Match Editing & Reordering UI
+### Step 5: Full Match Editing & Reordering UI + Data Utilities
 - [x] Add ability to add a match to any previous show (both via Target Show selector and inline `➕ Add Match to This Show` inside each show)
 - [x] Add in-place Edit Match (using shared `_render_match_fields` helper) and Delete Match (with inline confirmation) + Delete Empty Show
-- [x] Add Move Up / Move Down controls with clear boundary labels (`⬆️ Prev Show` / `⬇️ Next Show`) and direct show reassignment in Edit mode — ready for verification
+- [x] Add Move Up / Move Down controls with clear boundary labels (`⬆️ Prev Show` / `⬇️ Next Show`) and direct show reassignment in Edit mode
+- [x] Add **Newest show first** toggle (default `False`) and handicap match support (only 1 wrestler per team compulsory)
+- [x] Add **Data & Backup** page (`ui/data_page.py`, `services/backup_service.py`) for Excel/CSV-ZIP Export, Import, and Clear/Reset Universe — ready for verification
 
 ### Step 6: Page 2 (Championships & MitB) & Page 3 (Roster Statistics)
 - [ ] Build Championships page showing all titles + Men's/Women's MitB, Vacant indicators, and manual Set/Vacate/Cash-In controls
@@ -86,4 +88,4 @@ Use this file to track progress across sessions. Update the status and notes aft
 - **2026-12-06 (Step 2):** Implemented Pydantic models (`models/reference.py`, `models/tracker.py`, `models/validators.py`), canonical `TABLE_COLUMNS` (`storage/schemas.py`), `BaseRepository` (`storage/base.py`), `LocalFileRepository` for CSV & Excel (`storage/local_repo.py`), and tests (`tests/test_models.py`, `tests/test_local_repo.py`). Verified passing `pytest` and `ruff check .`.
 - **2026-12-06 (Step 3):** Implemented `match_service.py`, `title_service.py`, `stats_service.py`, `sync_service.py`, and unit tests (`test_match_service.py`, `test_title_service.py`, `test_stats_service.py`). Verified passing `pytest` and `ruff check .`.
 - **2026-12-06 (Step 4):** Built Streamlit `st.navigation` shell (`app.py`), shared UI helpers (`ui/components.py`), Page 1 core workflow (`ui/shows_page.py`), Page 2/3 previews (`ui/titles_page.py`, `ui/stats_page.py`), and `tests/test_ui_components.py`. Verified passing `pytest`, `ruff check .`, and `streamlit run app.py`.
-- **2026-12-06 (Step 5):** Added full match editing, deletion with confirmation, within-show & cross-show Move Up/Down (`⬆️ Prev Show` / `⬇️ Next Show`), target-show & inline previous-show match adding, empty show deletion, and expanded UI unit tests. Pending verification.
+- **2026-12-06 (Step 5):** Added full match editing, deletion with confirmation, within-show & cross-show Move Up/Down (`⬆️ Prev Show` / `⬇️ Next Show`), target-show & inline previous-show match adding, empty show deletion, handicap match support (1 compulsory wrestler per team), chronological default history order, and `Data & Backup` page (`backup_service.py`, `data_page.py`) for Clear Universe + Excel/CSV-ZIP Export & Import. Pending verification.

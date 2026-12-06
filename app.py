@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
 from wwe_tracker import __version__  # noqa: E402
 from wwe_tracker.ui import (  # noqa: E402
     get_repository,
+    render_data_page,
     render_shows_page,
     render_stats_page,
     render_titles_page,
@@ -37,11 +38,15 @@ def main() -> None:
     def page_stats() -> None:
         render_stats_page(repo)
 
+    def page_data() -> None:
+        render_data_page(repo)
+
     navigation = st.navigation(
         [
             st.Page(page_shows, title="Shows & Matches", icon="🎬", url_path="shows"),
             st.Page(page_titles, title="Championships & MitB", icon="🏆", url_path="titles"),
             st.Page(page_stats, title="Roster Stats", icon="📊", url_path="stats"),
+            st.Page(page_data, title="Data & Backup", icon="💾", url_path="data"),
         ]
     )
 

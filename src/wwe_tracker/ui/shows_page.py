@@ -20,7 +20,9 @@ from wwe_tracker.ui.components import (
     format_show_header,
     format_team_label,
     move_button_state,
+    render_flash,
     result_status_to_mode,
+    set_flash,
     today_iso,
     validate_team_selections,
 )
@@ -73,6 +75,7 @@ def render_shows_page(repo: BaseRepository) -> None:
 
 
 def _render_start_show_section(repo: BaseRepository, show_names: list[str]) -> None:
+    render_flash("shows_start_flash")
     with (
         st.expander("Start a New Show", expanded=False),
         st.form("start_new_show_form", clear_on_submit=True),
@@ -93,7 +96,10 @@ def _render_start_show_section(repo: BaseRepository, show_names: list[str]) -> N
                 date=show_date.strip(),
                 note=show_note.strip(),
             )
-            st.success(f"Started #{created.show_order}: {created.show_name}")
+            set_flash(
+                f"Started #{created.show_order}: {created.show_name}",
+                key="shows_start_flash",
+            )
             st.rerun()
 
 
@@ -103,6 +109,7 @@ def _render_add_match_section(
     refs: _ReferenceLists,
 ) -> None:
     st.subheader("Add Match")
+    render_flash("shows_add_match_flash")
     if not show_events:
         st.info("No shows started yet. Open **Start a New Show** above to create your first show.")
         return
@@ -122,7 +129,10 @@ def _render_add_match_section(
         created = _submit_new_match(repo, values.show_event_id, values)
         if created is not None:
             st.session_state["add_match_nonce"] = nonce + 1
-            st.success(f"Added match #{created.match_order}: {created.matchup}")
+            set_flash(
+                f"Added match #{created.match_order}: {created.matchup}",
+                key="shows_add_match_flash",
+            )
             st.rerun()
 
 

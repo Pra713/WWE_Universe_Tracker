@@ -3,6 +3,9 @@
 import os
 from datetime import date
 from pathlib import Path
+from typing import Literal
+
+import streamlit as st
 
 from wwe_tracker.config import DATA_DIR
 from wwe_tracker.models import Match, ResultStatus, ShowEvent
@@ -29,6 +32,32 @@ def get_repository(data_dir: Path | None = None) -> BaseRepository:
         env_dir = os.environ.get("WWE_TRACKER_DATA_DIR", "").strip()
         resolved_dir = Path(env_dir) if env_dir else DATA_DIR
     return LocalFileRepository(data_dir=resolved_dir, file_format="csv")
+
+
+def set_flash(
+    message: str,
+    *,
+    key: str = "app_flash",
+    level: Literal["success", "info", "warning", "error"] = "success",
+) -> None:
+    """Store a one-shot feedback banner in session_state so it survives st.rerun()."""
+    st.session_state[key] = (level, message)
+
+
+def render_flash(key: str = "app_flash") -> None:
+    """Render and clear any pending one-shot feedback banner for the given key."""
+    payload = st.session_state.pop(key, None)
+    if not payload:
+        return
+    level, message = payload
+    if level == "error":
+        st.error(message)
+    elif level == "warning":
+        st.warning(message)
+    elif level == "info":
+        st.info(message)
+    else:
+        st.success(message)
 
 
 def today_iso() -> str:

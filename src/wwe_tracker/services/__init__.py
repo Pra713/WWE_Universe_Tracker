@@ -1,5 +1,12 @@
 """Pure business logic services for matches, titles, and statistics."""
 
+from wwe_tracker.services.backup_service import (
+    export_universe_csv_zip_bytes,
+    export_universe_excel_bytes,
+    import_universe_csv_zip_bytes,
+    import_universe_excel_bytes,
+    reset_universe,
+)
 from wwe_tracker.services.match_service import (
     add_match,
     delete_match,
@@ -26,8 +33,13 @@ __all__ = [
     "compute_roster_stats",
     "delete_match",
     "delete_show_event",
+    "export_universe_csv_zip_bytes",
+    "export_universe_excel_bytes",
+    "import_universe_csv_zip_bytes",
+    "import_universe_excel_bytes",
     "move_match",
     "move_match_to_show",
+    "reset_universe",
     "start_new_show",
     "sync_current_champions",
     "sync_derived_tables",

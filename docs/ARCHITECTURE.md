@@ -117,26 +117,34 @@ d:\Scripts\Python\Temp\AGY Try 2\
 │       ├── config.py
 │       ├── models/
 │       │   ├── reference.py
-│       │   └── tracker.py
+│       │   ├── tracker.py
+│       │   └── validators.py
 │       ├── storage/
 │       │   ├── base.py
 │       │   ├── local_repo.py
+│       │   ├── schemas.py
 │       │   └── gsheets_repo.py
 │       ├── services/
 │       │   ├── match_service.py
 │       │   ├── title_service.py
-│       │   └── stats_service.py
+│       │   ├── stats_service.py
+│       │   ├── sync_service.py
+│       │   └── backup_service.py
 │       └── ui/
 │           ├── shows_page.py
 │           ├── titles_page.py
 │           ├── stats_page.py
+│           ├── data_page.py
 │           └── components.py
 └── tests/
+    ├── test_smoke.py
     ├── test_models.py
     ├── test_local_repo.py
     ├── test_match_service.py
     ├── test_title_service.py
-    └── test_stats_service.py
+    ├── test_stats_service.py
+    ├── test_backup_service.py
+    └── test_ui_components.py
 ```
 
 ---
