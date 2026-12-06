@@ -65,6 +65,50 @@ def compute_roster_stats(
     return stats
 
 
+def filter_roster_stats(
+    stats: Sequence[RosterStat],
+    *,
+    search: str = "",
+    gender: str = "All",
+    tier: str = "All",
+    team: str = "All",
+    active_only: bool = False,
+    sort_by: str = "Wins",
+) -> list[RosterStat]:
+    """Filter and sort RosterStat entries for the Roster Statistics page."""
+    query = search.strip().lower()
+    filtered: list[RosterStat] = []
+
+    for stat in stats:
+        if query and query not in stat.character.lower():
+            continue
+        if gender != "All" and stat.gender != gender:
+            continue
+        if tier != "All":
+            if tier == "Unranked" and stat.tier is not None:
+                continue
+            if tier != "Unranked" and str(stat.tier) != tier:
+                continue
+        if team != "All" and stat.team != team:
+            continue
+        if active_only and stat.matches == 0:
+            continue
+        filtered.append(stat)
+
+    if sort_by == "Win %":
+        filtered.sort(key=lambda s: (-s.win_pct, -s.wins, -s.matches, s.character.lower()))
+    elif sort_by == "Matches":
+        filtered.sort(key=lambda s: (-s.matches, -s.wins, s.character.lower()))
+    elif sort_by == "Losses":
+        filtered.sort(key=lambda s: (-s.losses, s.wins, s.character.lower()))
+    elif sort_by == "Name (A-Z)":
+        filtered.sort(key=lambda s: s.character.lower())
+    else:
+        filtered.sort(key=lambda s: (-s.wins, s.losses, -s.draws, s.character.lower()))
+
+    return filtered
+
+
 def _unique_participants(teams: Sequence[Sequence[str]]) -> list[str]:
     seen: set[str] = set()
     ordered: list[str] = []

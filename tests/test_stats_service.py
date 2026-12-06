@@ -4,8 +4,8 @@ import shutil
 from pathlib import Path
 
 from wwe_tracker.config import DATA_DIR, REFERENCE_FILES
-from wwe_tracker.models import Match, Wrestler
-from wwe_tracker.services import compute_roster_stats
+from wwe_tracker.models import Match, RosterStat, Wrestler
+from wwe_tracker.services import compute_roster_stats, filter_roster_stats
 from wwe_tracker.storage import LocalFileRepository
 
 
@@ -84,3 +84,60 @@ def test_stats_includes_all_roster_members_even_with_zero_matches(tmp_path: Path
     stats = compute_roster_stats(roster, [])
     assert len(stats) == 113
     assert all(item.matches == 0 and item.win_pct == 0.0 for item in stats)
+
+
+def test_filter_and_sort_roster_stats() -> None:
+    """Stats filter by search, gender, tier, team, active_only and sort cleanly."""
+    sample = [
+        RosterStat(
+            character="Roman Reigns",
+            gender="Male",
+            team="The Shield",
+            tier=5,
+            wins=3,
+            losses=1,
+            draws=0,
+            matches=4,
+            win_pct=75.0,
+        ),
+        RosterStat(
+            character="Seth Rollins",
+            gender="Male",
+            team="The Shield",
+            tier=4,
+            wins=1,
+            losses=0,
+            draws=0,
+            matches=1,
+            win_pct=100.0,
+        ),
+        RosterStat(
+            character="Rhea Ripley",
+            gender="Female",
+            team="Liv 4 Brutality",
+            tier=5,
+            wins=2,
+            losses=1,
+            draws=0,
+            matches=3,
+            win_pct=66.7,
+        ),
+        RosterStat(
+            character="Batista",
+            gender="Male",
+            team="The Evolution",
+            tier=None,
+            wins=0,
+            losses=0,
+            draws=0,
+            matches=0,
+            win_pct=0.0,
+        ),
+    ]
+
+    assert [s.character for s in filter_roster_stats(sample, search="reigns")] == ["Roman Reigns"]
+    assert [s.character for s in filter_roster_stats(sample, gender="Female")] == ["Rhea Ripley"]
+    assert [s.character for s in filter_roster_stats(sample, tier="Unranked")] == ["Batista"]
+    shield_by_pct = filter_roster_stats(sample, team="The Shield", sort_by="Win %")
+    assert [s.character for s in shield_by_pct] == ["Seth Rollins", "Roman Reigns"]
+    assert len(filter_roster_stats(sample, active_only=True)) == 3

@@ -16,12 +16,13 @@ from wwe_tracker.services.match_service import (
     start_new_show,
     update_match,
 )
-from wwe_tracker.services.stats_service import compute_roster_stats
+from wwe_tracker.services.stats_service import compute_roster_stats, filter_roster_stats
 from wwe_tracker.services.sync_service import sync_derived_tables
 from wwe_tracker.services.title_service import (
     add_title_adjustment,
     cash_in_mitb,
     compute_current_champions,
+    delete_title_adjustment,
     sync_current_champions,
 )
 
@@ -33,8 +34,10 @@ __all__ = [
     "compute_roster_stats",
     "delete_match",
     "delete_show_event",
+    "delete_title_adjustment",
     "export_universe_csv_zip_bytes",
     "export_universe_excel_bytes",
+    "filter_roster_stats",
     "import_universe_csv_zip_bytes",
     "import_universe_excel_bytes",
     "move_match",

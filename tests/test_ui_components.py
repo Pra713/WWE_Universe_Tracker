@@ -107,3 +107,13 @@ def test_app_renders_cleanly_with_existing_shows_and_matches(
     app_test = AppTest.from_file(PROJECT_ROOT / "app.py", default_timeout=10)
     app_test.run()
     assert not app_test.exception
+
+    for render_fn in ("render_titles_page", "render_stats_page", "render_data_page"):
+        page_script = (
+            "from wwe_tracker.ui import get_repository, "
+            f"{render_fn}\n"
+            f"{render_fn}(get_repository())\n"
+        )
+        page_test = AppTest.from_string(page_script, default_timeout=10)
+        page_test.run()
+        assert not page_test.exception

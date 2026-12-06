@@ -10,6 +10,7 @@ from wwe_tracker.services import (
     add_match,
     add_title_adjustment,
     cash_in_mitb,
+    delete_title_adjustment,
     move_match,
     start_new_show,
 )
@@ -187,3 +188,26 @@ def test_vacate_and_validation_errors(tmp_path: Path) -> None:
             action="Set",
             holders=[],
         )
+
+
+def test_delete_title_adjustment_recomputes_champions(tmp_path: Path) -> None:
+    """Removing a manual adjustment restores the prior title state."""
+    repo = _make_repo(tmp_path)
+    adj = add_title_adjustment(
+        repo,
+        title_name="Intercontinental Championship",
+        action="Set",
+        holders=["Bron Brekker"],
+        after_show_event_id="",
+    )
+    assert {c.title_name: c.holders for c in repo.load_current_champions()}[
+        "Intercontinental Championship"
+    ] == ["Bron Brekker"]
+
+    delete_title_adjustment(repo, adj.adjustment_id)
+    assert {c.title_name: c.status for c in repo.load_current_champions()}[
+        "Intercontinental Championship"
+    ] == "Vacant"
+
+    with pytest.raises(ValueError, match="not found"):
+        delete_title_adjustment(repo, "missing_adj")

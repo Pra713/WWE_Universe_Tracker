@@ -142,6 +142,16 @@ def add_title_adjustment(
     return adjustment
 
 
+def delete_title_adjustment(repo: BaseRepository, adjustment_id: str) -> None:
+    """Remove a manual title adjustment and recompute current champions."""
+    adjustments = repo.load_title_adjustments()
+    remaining = [adj for adj in adjustments if adj.adjustment_id != adjustment_id]
+    if len(remaining) == len(adjustments):
+        raise ValueError(f"Adjustment ID '{adjustment_id}' not found")
+    repo.save_title_adjustments(remaining)
+    sync_current_champions(repo)
+
+
 def sync_current_champions(repo: BaseRepository) -> list[ChampionRecord]:
     """Recompute and persist the current_champions table from storage."""
     records = compute_current_champions(
