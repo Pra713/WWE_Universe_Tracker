@@ -3,7 +3,6 @@
 import sys
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 SRC_DIR = Path(__file__).resolve().parent / "src"
@@ -11,32 +10,45 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from wwe_tracker import __version__  # noqa: E402
-from wwe_tracker.config import DATA_DIR, REFERENCE_FILES  # noqa: E402
+from wwe_tracker.ui import (  # noqa: E402
+    get_repository,
+    render_shows_page,
+    render_stats_page,
+    render_titles_page,
+)
 
 
 def main() -> None:
-    """Render the Step 1 setup verification page."""
+    """Configure app shell and multi-page navigation."""
     st.set_page_config(
         page_title="WWE Universe Tracker",
         page_icon="🏆",
         layout="centered",
     )
-    st.title("WWE Universe Tracker")
-    st.caption(f"v{__version__} — Step 1 Environment & Data Check")
 
-    counts: dict[str, int] = {}
-    for table_name, filename in REFERENCE_FILES.items():
-        file_path = DATA_DIR / filename
-        df = pd.read_csv(file_path)
-        counts[table_name] = len(df)
+    repo = get_repository()
 
-    cols = st.columns(4)
-    cols[0].metric("Roster", counts["roster"])
-    cols[1].metric("Shows", counts["shows"])
-    cols[2].metric("Match Types", counts["match_types"])
-    cols[3].metric("Titles & MitB", counts["titles"])
+    def page_shows() -> None:
+        render_shows_page(repo)
 
-    st.success("Project setup and reference data verified. Ready for Step 2!")
+    def page_titles() -> None:
+        render_titles_page(repo)
+
+    def page_stats() -> None:
+        render_stats_page(repo)
+
+    navigation = st.navigation(
+        [
+            st.Page(page_shows, title="Shows & Matches", icon="🎬", url_path="shows"),
+            st.Page(page_titles, title="Championships & MitB", icon="🏆", url_path="titles"),
+            st.Page(page_stats, title="Roster Stats", icon="📊", url_path="stats"),
+        ]
+    )
+
+    with st.sidebar:
+        st.caption(f"WWE Universe Tracker v{__version__}")
+
+    navigation.run()
 
 
 if __name__ == "__main__":

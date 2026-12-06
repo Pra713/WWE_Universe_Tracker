@@ -1,0 +1,61 @@
+"""Shared UI helpers, formatting utilities, and repository factory."""
+
+import os
+from datetime import date
+from pathlib import Path
+
+from wwe_tracker.config import DATA_DIR
+from wwe_tracker.models import Match, ShowEvent
+from wwe_tracker.storage import BaseRepository, LocalFileRepository
+
+
+def get_repository(data_dir: Path | None = None) -> BaseRepository:
+    """Return the configured repository backend for the current session."""
+    if data_dir is not None:
+        resolved_dir = data_dir
+    else:
+        env_dir = os.environ.get("WWE_TRACKER_DATA_DIR", "").strip()
+        resolved_dir = Path(env_dir) if env_dir else DATA_DIR
+    return LocalFileRepository(data_dir=resolved_dir, file_format="csv")
+
+
+def today_iso() -> str:
+    """Return today's date as YYYY-MM-DD."""
+    return date.today().isoformat()
+
+
+def format_show_header(event: ShowEvent, match_count: int) -> str:
+    """Format a compact show expander header for desktop and mobile."""
+    date_part = f" • {event.date}" if event.date else ""
+    plural = "match" if match_count == 1 else "matches"
+    return f"#{event.show_order} — {event.show_name}{date_part} ({match_count} {plural})"
+
+
+def format_team_label(team_index: int, members: list[str]) -> str:
+    """Format a team option label for winner selection."""
+    selected = [member for member in members if member]
+    names = " & ".join(selected) if selected else "Unassigned"
+    return f"Team {team_index}: {names}"
+
+
+def format_match_result_badge(match: Match) -> str:
+    """Format the 3-state match outcome for display."""
+    if match.result_status == "Completed":
+        winners = match.winners or f"Team {match.winner_team}"
+        return f"Winner: {winners}"
+    if match.result_status == "Draw":
+        return "Result: Draw / No Contest"
+    return "Status: Scheduled (Winner Blank)"
+
+
+def validate_team_selections(teams: list[list[str]]) -> str | None:
+    """Return an error message if any wrestler slot is empty or duplicated, else None."""
+    seen: set[str] = set()
+    for team_idx, team in enumerate(teams, start=1):
+        for slot_idx, member in enumerate(team, start=1):
+            if not member:
+                return f"Please select a wrestler for Team {team_idx}, Slot {slot_idx}."
+            if member in seen:
+                return f"'{member}' is selected more than once in this match."
+            seen.add(member)
+    return None
