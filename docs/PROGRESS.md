@@ -2,7 +2,7 @@
 
 Use this file to track progress across sessions. Update the status and notes after completing and verifying each step.
 
-**Current Phase:** Step 2 code complete — awaiting verification, then **Step 3**
+**Current Phase:** Step 3 code complete — awaiting verification, then **Step 4**
 
 ---
 
@@ -11,8 +11,8 @@ Use this file to track progress across sessions. Update the status and notes aft
 | Step | Title | Status | Verification Command / Check |
 | :--- | :--- | :--- | :--- |
 | **Step 1** | Project Setup, Tooling & Reference Data | `[x] Done` | `pytest` + `ruff check .` |
-| **Step 2** | Domain Models & Local Storage Repository (CSV / Excel) | `[~] Ready to Verify` | `pytest tests/test_models.py tests/test_local_repo.py` + `ruff check .` |
-| **Step 3** | Core Business Logic Services (Matches, Reordering, Titles, Stats) | `[ ] Not Started` | `pytest` (all unit tests pass) |
+| **Step 2** | Domain Models & Local Storage Repository (CSV / Excel) | `[x] Done` | `pytest tests/test_models.py tests/test_local_repo.py` + `ruff check .` |
+| **Step 3** | Core Business Logic Services (Matches, Reordering, Titles, Stats) | `[~] Ready to Verify` | `pytest` + `ruff check .` |
 | **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[ ] Not Started` | `streamlit run app.py` — create show & add match |
 | **Step 5** | Full Match Editing & Reordering UI (Within & Across Shows) | `[ ] Not Started` | `streamlit run app.py` — edit, delete, move up/down & across shows |
 | **Step 6** | Page 2 (Championships & MitB) & Page 3 (Roster Statistics) | `[ ] Not Started` | `streamlit run app.py` — verify title updates, initial/vacate, W/L/D stats |
@@ -34,13 +34,14 @@ Use this file to track progress across sessions. Update the status and notes aft
 - [x] Define Pydantic models (`Wrestler`, `ShowTemplate`, `MatchType`, `Title`, `ShowEvent`, `Match`, `TitleAdjustment`, `ChampionRecord`, `RosterStat`) + shared coercion helpers
 - [x] Define abstract `BaseRepository` and canonical `TABLE_COLUMNS` schema map (`storage/schemas.py`)
 - [x] Implement `LocalFileRepository` supporting CSV folder & single Excel `.xlsx` workbook with identical schemas
-- [x] Write tests (`tests/test_models.py`, `tests/test_local_repo.py`) verifying `data/` loading and CSV/Excel round-trip persistence — ready for verification
+- [x] Write tests (`tests/test_models.py`, `tests/test_local_repo.py`) verifying `data/` loading and CSV/Excel round-trip persistence — verified with `pytest` and `ruff check .`
 
 ### Step 3: Core Business Logic Services
-- [ ] Implement `match_service`: start show, add match (default Normal, 2 teams × 1), edit match, delete match, move up/down within show, move to previous/next show
-- [ ] Implement `title_service`: chronological replay of `Initial Holders` + `matches` + `title_adjustments` for Championships & Men's/Women's MitB
-- [ ] Implement `stats_service`: compute Wins, Losses, Draws, Matches, Win % (ignoring `Scheduled` blank-winner matches)
-- [ ] Write thorough `pytest` coverage for all edge cases
+- [x] Implement `match_service`: start show, delete show, add match (default Normal, 2 teams × 1), edit match, delete match, move up/down within show & across adjacent shows, direct move to show
+- [x] Implement `title_service`: chronological replay of pre-Show #1 initial holders, match wins/defenses, and post-show `Set`/`Vacate`/`Cash-In` adjustments (`cash_in_mitb`)
+- [x] Implement `stats_service`: compute Wins, Losses, Draws, Matches, Win % (ignoring `Scheduled` blank-winner matches)
+- [x] Implement `sync_service`: unified `sync_derived_tables` to keep `current_champions` and `roster_stats` consistent
+- [x] Write `pytest` coverage (`test_match_service.py`, `test_title_service.py`, `test_stats_service.py`) — ready for verification
 
 ### Step 4: Streamlit App Shell & Page 1 (Core Workflow)
 - [ ] Create `app.py` with responsive navigation (Shows & Matches, Championships, Roster Stats)
@@ -81,4 +82,5 @@ Use this file to track progress across sessions. Update the status and notes aft
   - Confirmed `Character` in `roster.csv` as the unique key and display name for wrestlers.
   - Confirmed pre-Show #1 initial champions and mid-universe adjustments are stored in `title_adjustments`.
 - **2026-12-06 (Step 1):** Created project scaffolding (`.gitignore`, `pyproject.toml`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `src/wwe_tracker/` package structure, `app.py`, and `tests/test_smoke.py`). User verified Step 1 in `wwe-tracker` conda environment.
-- **2026-12-06 (Step 2):** Implemented Pydantic models (`models/reference.py`, `models/tracker.py`, `models/validators.py`), canonical `TABLE_COLUMNS` (`storage/schemas.py`), `BaseRepository` (`storage/base.py`), `LocalFileRepository` for CSV & Excel (`storage/local_repo.py`), and tests (`tests/test_models.py`, `tests/test_local_repo.py`). Pending test verification.
+- **2026-12-06 (Step 2):** Implemented Pydantic models (`models/reference.py`, `models/tracker.py`, `models/validators.py`), canonical `TABLE_COLUMNS` (`storage/schemas.py`), `BaseRepository` (`storage/base.py`), `LocalFileRepository` for CSV & Excel (`storage/local_repo.py`), and tests (`tests/test_models.py`, `tests/test_local_repo.py`). Verified passing `pytest` and `ruff check .`.
+- **2026-12-06 (Step 3):** Implemented `match_service.py`, `title_service.py`, `stats_service.py`, `sync_service.py`, and unit tests (`test_match_service.py`, `test_title_service.py`, `test_stats_service.py`). Pending verification.
