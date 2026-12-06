@@ -2,7 +2,7 @@
 
 Use this file to track progress across sessions. Update the status and notes after completing and verifying each step.
 
-**Current Phase:** Ready to start **Step 1**
+**Current Phase:** Step 1 code complete — awaiting user conda environment setup & verification, then **Step 2**
 
 ---
 
@@ -10,7 +10,7 @@ Use this file to track progress across sessions. Update the status and notes aft
 
 | Step | Title | Status | Verification Command / Check |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | Project Setup, Tooling & Reference Data | `[ ] Not Started` | `pytest` + `ruff check .` |
+| **Step 1** | Project Setup, Tooling & Reference Data | `[~] Ready to Verify` | `pytest` + `ruff check .` |
 | **Step 2** | Domain Models & Local Storage Repository (CSV / Excel) | `[ ] Not Started` | `pytest tests/test_models.py tests/test_local_repo.py` |
 | **Step 3** | Core Business Logic Services (Matches, Reordering, Titles, Stats) | `[ ] Not Started` | `pytest` (all unit tests pass) |
 | **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[ ] Not Started` | `streamlit run app.py` — create show & add match |
@@ -24,11 +24,11 @@ Use this file to track progress across sessions. Update the status and notes aft
 ## Step Details
 
 ### Step 1: Project Setup, Tooling & Reference Data
-- [ ] Create Python virtual environment and install dependencies (`pyproject.toml`, `requirements.txt`)
-- [ ] Add `.gitignore`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`
-- [ ] Create `src/wwe_tracker/` and `tests/` package layout
+- [ ] Create dedicated conda environment (`wwe-tracker`, Python 3.11) and install dependencies (`pip install -e .[dev]`)
+- [x] Add `.gitignore`, `pyproject.toml`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`
+- [x] Create `src/wwe_tracker/` (`config.py`, `models/`, `storage/`, `services/`, `ui/`) and `tests/` package layout + `app.py`
 - [x] Reference CSV files ready in `data/`: `roster.csv`, `shows.csv`, `match_types.csv`, `titles.csv`
-- [ ] Add smoke test and verify `pytest` + `ruff check .`
+- [x] Add smoke test (`tests/test_smoke.py`) — ready for `pytest` + `ruff check .` verification
 
 ### Step 2: Domain Models & Local Storage Repository (CSV / Excel)
 - [ ] Define Pydantic models (`Wrestler`, `ShowTemplate`, `MatchType`, `Title`, `ShowEvent`, `Match`, `TitleAdjustment`, `ChampionRecord`, `RosterStat`)
@@ -80,3 +80,4 @@ Use this file to track progress across sessions. Update the status and notes aft
   - `titles.csv` updated by user to 8 entries (including `Men's MitB`, `Women's MitB`, and consistent `Tag Team Championship` casing), making it the single source of truth for all titles & MitB rewards.
   - Confirmed `Character` in `roster.csv` as the unique key and display name for wrestlers.
   - Confirmed pre-Show #1 initial champions and mid-universe adjustments are stored in `title_adjustments`.
+- **2026-12-06 (Step 1):** Created project scaffolding (`.gitignore`, `pyproject.toml`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `src/wwe_tracker/` package structure, `app.py`, and `tests/test_smoke.py`). Pending user creating dedicated conda env and running `pytest` + `ruff check .`.
