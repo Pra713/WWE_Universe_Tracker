@@ -27,14 +27,14 @@ Use this file to track progress across sessions. Update the status and notes aft
 - [ ] Create Python virtual environment and install dependencies (`pyproject.toml`, `requirements.txt`)
 - [ ] Add `.gitignore`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`
 - [ ] Create `src/wwe_tracker/` and `tests/` package layout
-- [ ] Create starter reference files in `data/`: `shows.csv`, `match_types.csv`, `championships.csv` alongside existing `data/roster.csv`
+- [x] Reference CSV files ready in `data/`: `roster.csv`, `shows.csv`, `match_types.csv`, `titles.csv`
 - [ ] Add smoke test and verify `pytest` + `ruff check .`
 
 ### Step 2: Domain Models & Local Storage Repository (CSV / Excel)
-- [ ] Define Pydantic models (`Wrestler`, `ShowTemplate`, `MatchType`, `Championship`, `ShowEvent`, `Match`, `TitleAdjustment`, `ChampionRecord`, `RosterStat`)
+- [ ] Define Pydantic models (`Wrestler`, `ShowTemplate`, `MatchType`, `Title`, `ShowEvent`, `Match`, `TitleAdjustment`, `ChampionRecord`, `RosterStat`)
 - [ ] Define abstract `BaseRepository`
 - [ ] Implement `LocalFileRepository` supporting CSV folder & single Excel `.xlsx` workbook with identical schemas
-- [ ] Write and run tests verifying `data/roster.csv` loading and round-trip persistence
+- [ ] Write and run tests verifying `data/` loading (`roster.csv`, `shows.csv`, `match_types.csv`, `titles.csv`) and round-trip persistence
 
 ### Step 3: Core Business Logic Services
 - [ ] Implement `match_service`: start show, add match (default Normal, 2 teams × 1), edit match, delete match, move up/down within show, move to previous/next show
@@ -75,3 +75,8 @@ Use this file to track progress across sessions. Update the status and notes aft
   - Confirmed 3-state Winner (`Scheduled` / blank, `Completed` / winning team, `Draw` / no contest).
   - Confirmed support for initial champions or vacant titles before Show #1, plus mid-universe adjustments.
   - Confirmed single Google Sheet workbook on Google Drive with identical schema consistency across CSV, Excel, and Google Sheets.
+- **2026-12-06:** Analyzed user-provided `data/` files (`roster.csv`, `shows.csv`, `match_types.csv`, `titles.csv`) and aligned `docs/ARCHITECTURE.md` & `docs/PROGRESS.md`:
+  - Aligned schemas to single-column `shows` (`Shows`), `match_types` (`match_types`), and `titles` (`Titles`).
+  - `titles.csv` updated by user to 8 entries (including `Men's MitB`, `Women's MitB`, and consistent `Tag Team Championship` casing), making it the single source of truth for all titles & MitB rewards.
+  - Confirmed `Character` in `roster.csv` as the unique key and display name for wrestlers.
+  - Confirmed pre-Show #1 initial champions and mid-universe adjustments are stored in `title_adjustments`.

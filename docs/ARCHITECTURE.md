@@ -75,19 +75,19 @@ This document captures the agreed architecture, data schemas, and engineering st
 
 | Table / Tab | Columns | Notes |
 | :--- | :--- | :--- |
-| `roster` | `Character`, `Gender`, `Team`, `Team Type`, `Priority`, `Play as`, `Play Against`, `Familiarity`, `Tier`, `Note`, `Variant`, `Source` | Matches existing `data/roster.csv` |
-| `shows` | `Show Name`, `Show Type`, `Brand` | e.g., Raw, SmackDown, Royal Rumble, SummerSlam, WrestleMania |
-| `match_types` | `Match Type`, `Default Teams`, `Default Wrestlers Per Team`, `Description` | e.g., Normal (2×1), Tag Team (2×2), Tables, No DQ, Falls Count Anywhere |
-| `championships` | `Title Name`, `Category`, `Division`, `Max Holders`, `Initial Holders` | Includes all titles + `Men's MitB` and `Women's MitB`. `Initial Holders` blank = Vacant before Show #1 |
+| `roster` | `Character`, `Gender`, `Team`, `Team Type`, `Priority`, `Play as`, `Play Against`, `Familiarity`, `Tier`, `Note`, `Variant`, `Source` | Matches `data/roster.csv` (113 wrestlers: 83 Male, 30 Female; `Character` is the unique key & display name; optional numeric ratings may be blank) |
+| `shows` | `Shows` | Matches `data/shows.csv` (11 shows, e.g. `RAW`, `Backlash`, `SummerSlam`, `Wrestlemania`) |
+| `match_types` | `match_types` | Matches `data/match_types.csv` (19 match types, starting with `Normal`) |
+| `titles` | `Titles` | Matches `data/titles.csv` (8 entries: 6 championships + `Men's MitB` + `Women's MitB`) |
 
 ### Operational & Derived Backend Tables
 
 | Table / Tab | Columns | Notes |
 | :--- | :--- | :--- |
 | `show_events` | `Show Event ID`, `Show Order`, `Show Name`, `Date`, `Note` | Tracks every show run (allows newly started shows with 0 matches & cross-show moves) |
-| `matches` | `Match ID`, `Show Event ID`, `Match Order`, `Match Type`, `Num Teams`, `Wrestlers Per Team`, `Teams JSON`, `Matchup`, `Reward`, `Result Status`, `Winner Team`, `Winners`, `Note` | Defaults: `Normal`, `2` teams, `1` wrestler/team. `Result Status` ∈ `{Scheduled, Completed, Draw}` |
-| `title_adjustments` | `Adjustment ID`, `Title Name`, `Action`, `Holders`, `After Show Event ID`, `Note` | Optional log for mid-universe `Vacate`, `Cash-In`, or `Set` overrides |
-| `current_champions` | `Title Name`, `Category`, `Holders`, `Status`, `Won On Show`, `Defenses` | Recomputed & persisted on every match/title update |
+| `matches` | `Match ID`, `Show Event ID`, `Match Order`, `Match Type`, `Num Teams`, `Wrestlers Per Team`, `Teams JSON`, `Matchup`, `Reward`, `Result Status`, `Winner Team`, `Winners`, `Note` | Defaults: `Normal`, `2` teams, `1` wrestler/team. `Reward` can be None or any entry from `titles`. `Result Status` ∈ `{Scheduled, Completed, Draw}` |
+| `title_adjustments` | `Adjustment ID`, `Title Name`, `Action`, `Holders`, `After Show Event ID`, `Note` | Stores pre-Show #1 initial champions (`After Show Event ID` blank) and mid-universe `Set`, `Vacate`, or `Cash-In` events |
+| `current_champions` | `Title Name`, `Category`, `Holders`, `Status`, `Won On Show`, `Defenses` | Covers every entry in `titles` (championships + MitB). Recomputed & persisted on every match/title update |
 | `roster_stats` | `Character`, `Gender`, `Team`, `Tier`, `Wins`, `Losses`, `Draws`, `Matches`, `Win %` | Recomputed & persisted on every match update |
 
 ---
@@ -107,10 +107,10 @@ d:\Scripts\Python\Temp\AGY Try 2\
 │   ├── ARCHITECTURE.md           # This file
 │   └── PROGRESS.md               # Step-by-step checklist & session log
 ├── data/                         # Local CSV/Excel working files
-│   ├── roster.csv                # Existing roster (113 wrestlers)
-│   ├── shows.csv
-│   ├── match_types.csv
-│   └── championships.csv
+│   ├── roster.csv                # 113 wrestlers
+│   ├── shows.csv                 # 11 shows
+│   ├── match_types.csv           # 19 match types
+│   └── titles.csv                # 8 titles (6 championships + Men's MitB + Women's MitB)
 ├── src/
 │   └── wwe_tracker/
 │       ├── __init__.py
