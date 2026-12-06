@@ -2,4 +2,5 @@ Match ID,Show Event ID,Match Order,Match Type,Num Teams,Wrestlers Per Team,Teams
 match_d8200c63,show_40c2cad0,1,Normal,2,1,"[[""Sting""], [""Kane""]]",Sting vs. Kane,,Completed,2,Kane,
 match_d165bb2a,show_40c2cad0,2,Extreme Rules,2,1,"[[""Undertaker""], [""Stone Cold""]]",Undertaker vs. Stone Cold,World Heavyweight Championship,Completed,2,Stone Cold,
 match_7163d244,show_40c2cad0,3,Normal,3,2,"[[""Batista"", ""Hulk Hogan""], [""Brock Lesnar"", ""Goldberg""], [""Kane"", ""John Cena""]]",Batista & Hulk Hogan vs. Brock Lesnar & Goldberg vs. Kane & John Cena,,Scheduled,,,
-match_7b3a2791,show_a6c1956b,1,Normal,2,1,"[[""Dean Ambrose""], [""Seth Rollins""]]",Dean Ambrose vs. Seth Rollins,,Scheduled,,,
+match_7b3a2791,show_a6c1956b,1,Normal,2,1,"[[""Dean Ambrose""], [""Seth Rollins""]]",Dean Ambrose vs. Seth Rollins,,Completed,2,Seth Rollins,
+match_ed60c71f,show_a6c1956b,2,Normal,2,3,"[[""Goldberg""], [""John Cena"", ""Stone Cold""]]",Goldberg vs. John Cena & Stone Cold,,Completed,2,"John Cena, Stone Cold",

@@ -68,9 +68,15 @@ def test_move_button_state_within_and_across_shows() -> None:
 
 
 def test_validate_team_selections() -> None:
-    """Blank slots and duplicate wrestlers return helpful validation messages."""
+    """Each team requires at least one wrestler; blank extra slots allow handicap matches."""
     assert validate_team_selections([["John Cena"], ["The Rock"]]) is None
-    assert "Team 2, Slot 1" in (validate_team_selections([["John Cena"], [""]]) or "")
+    assert (
+        validate_team_selections([["Andre The Giant", ""], ["Rey Mysterio", "Eddie Gurrero"]])
+        is None
+    )
+    assert "at least one wrestler for Team 2" in (
+        validate_team_selections([["John Cena", ""], ["", ""]]) or ""
+    )
     assert "more than once" in (
         validate_team_selections([["John Cena"], ["John Cena"]]) or ""
     )

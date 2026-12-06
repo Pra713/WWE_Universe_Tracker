@@ -324,7 +324,7 @@ def _render_show_history_section(
         st.caption("No historical shows yet.")
         return
 
-    newest_first = st.toggle("Newest show first", value=True, key="history_newest_first")
+    newest_first = st.toggle("Newest show first", value=False, key="history_newest_first")
 
     matches_by_show: dict[str, list[Match]] = {}
     for match in matches:
@@ -442,11 +442,10 @@ def _render_match_card(
 
     with st.container(border=True):
         reward_badge = f" • 🏆 **{match.reward}**" if match.reward else ""
+        team_sizes = "v".join(str(len(team)) for team in match.teams)
+        size_label = team_sizes or f"{match.num_teams} teams × {match.wrestlers_per_team}"
         st.markdown(f"**Match #{match.match_order}:** {match.matchup}")
-        st.caption(
-            f"{match.match_type} ({match.num_teams} teams × {match.wrestlers_per_team})"
-            f"{reward_badge}"
-        )
+        st.caption(f"{match.match_type} ({size_label}){reward_badge}")
         st.write(format_match_result_badge(match))
         if match.note:
             st.caption(f"Note: {match.note}")

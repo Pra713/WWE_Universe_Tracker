@@ -1,6 +1,8 @@
 Character,Gender,Team,Tier,Wins,Losses,Draws,Matches,Win %
+Stone Cold,Male,,5,2,0,0,2,100.0
+John Cena,Male,,5,1,0,0,1,100.0
 Kane,Male,The Brothers of Destruction,5,1,0,0,1,100.0
-Stone Cold,Male,,5,1,0,0,1,100.0
+Seth Rollins,Male,The Shield,4,1,0,0,1,100.0
 AJ Lee,Female,,5,0,0,0,0,0.0
 AJ Styles,Male,The Club,4,0,0,0,0,0.0
 Alexa Bliss,Female,Alexa Bliss & Asuka,3,0,0,0,0,0.0
@@ -33,7 +35,6 @@ CM Punk,Male,,4,0,0,0,0,0.0
 Cody Rhodes,Male,The Dashing Ones,4,0,0,0,0,0.0
 D-Von Dudley,Male,The Dudley Boys,2,0,0,0,0,0.0
 Daniel Bryan,Male,,3,0,0,0,0,0.0
-Dean Ambrose,Male,The Shield,4,0,0,0,0,0.0
 Dolph Ziggler,Male,,2,0,0,0,0,0.0
 Drew McIntyre,Male,The Dashing Ones,2,0,0,0,0,0.0
 Dusty Rhodes,Male,,2,0,0,0,0,0.0
@@ -42,7 +43,6 @@ Edge,Male,Edge & Christian,3,0,0,0,0,0.0
 Eric Bischoff,Male,,1,0,0,0,0,0.0
 Eric Rowan,Male,The Wyatt Family,3,0,0,0,0,0.0
 Finn Balor,Male,The Club,4,0,0,0,0,0.0
-Goldberg,Male,,5,0,0,0,0,0.0
 Goldust,Male,Booker T & Goldust,1,0,0,0,0,0.0
 Gunther,Male,,3,0,0,0,0,0.0
 Hulk Hogan,Male,nWo,5,0,0,0,0,0.0
@@ -50,7 +50,6 @@ Iyo Sky,Female,,4,0,0,0,0,0.0
 JBL,Male,,3,0,0,0,0,0.0
 Jeff Hardy,Male,The Hardy Boys,2,0,0,0,0,0.0
 Jey Uso,Male,,2,0,0,0,0,0.0
-John Cena,Male,,5,0,0,0,0,0.0
 Kelvin Nash,Male,nWo,3,0,0,0,0,0.0
 Kelvin Owens,Male,Kevin Owens & Sami Zayn,3,0,0,0,0,0.0
 Kofi Kingston,Male,,1,0,0,0,0,0.0
@@ -86,7 +85,6 @@ Sami Zayn,Male,Kevin Owens & Sami Zayn,2,0,0,0,0,0.0
 Samoa Joe,Male,Main Event Mafia,1,0,0,0,0,0.0
 Sasha Banks,Female,The Four Horsewomen,2,0,0,0,0,0.0
 Scott Steiner,Male,nWo,3,0,0,0,0,0.0
-Seth Rollins,Male,The Shield,4,0,0,0,0,0.0
 Shane McMahon,Male,,2,0,0,0,0,0.0
 Shawn Michaels,Male,,4,0,0,0,0,0.0
 Sheamus,Male,The Bar,3,0,0,0,0,0.0
@@ -110,5 +108,7 @@ Wade Barrett,Male,,1,0,0,0,0,0.0
 William Regal,Male,,1,0,0,0,0,0.0
 X-Pac,Male,nWo,1,0,0,0,0,0.0
 Yokozuna,Male,,2,0,0,0,0,0.0
+Dean Ambrose,Male,The Shield,4,0,1,0,1,0.0
+Goldberg,Male,,5,0,1,0,1,0.0
 Sting,Male,Main Event Mafia,4,0,1,0,1,0.0
 Undertaker,Male,The Brothers of Destruction,5,0,1,0,1,0.0

@@ -87,12 +87,13 @@ def move_button_state(
 
 
 def validate_team_selections(teams: list[list[str]]) -> str | None:
-    """Return an error message if any wrestler slot is empty or duplicated, else None."""
+    """Ensure every team has at least one wrestler and no wrestler is duplicated."""
     seen: set[str] = set()
     for team_idx, team in enumerate(teams, start=1):
-        for slot_idx, member in enumerate(team, start=1):
-            if not member:
-                return f"Please select a wrestler for Team {team_idx}, Slot {slot_idx}."
+        selected = [member for member in team if member]
+        if not selected:
+            return f"Please select at least one wrestler for Team {team_idx}."
+        for member in selected:
             if member in seen:
                 return f"'{member}' is selected more than once in this match."
             seen.add(member)
