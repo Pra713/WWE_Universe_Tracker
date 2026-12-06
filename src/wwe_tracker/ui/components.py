@@ -5,8 +5,20 @@ from datetime import date
 from pathlib import Path
 
 from wwe_tracker.config import DATA_DIR
-from wwe_tracker.models import Match, ShowEvent
+from wwe_tracker.models import Match, ResultStatus, ShowEvent
 from wwe_tracker.storage import BaseRepository, LocalFileRepository
+
+RESULT_MODE_OPTIONS = [
+    "Blank (Scheduled)",
+    "Choose Winner",
+    "Draw / No Contest",
+]
+
+_STATUS_TO_MODE: dict[ResultStatus, str] = {
+    "Scheduled": "Blank (Scheduled)",
+    "Completed": "Choose Winner",
+    "Draw": "Draw / No Contest",
+}
 
 
 def get_repository(data_dir: Path | None = None) -> BaseRepository:
@@ -46,6 +58,32 @@ def format_match_result_badge(match: Match) -> str:
     if match.result_status == "Draw":
         return "Result: Draw / No Contest"
     return "Status: Scheduled (Winner Blank)"
+
+
+def result_status_to_mode(status: ResultStatus) -> str:
+    """Map domain ResultStatus to UI radio option label."""
+    return _STATUS_TO_MODE.get(status, "Blank (Scheduled)")
+
+
+def move_button_state(
+    show_idx: int,
+    total_shows: int,
+    match_idx: int,
+    total_matches: int,
+) -> tuple[str, bool, str, bool]:
+    """Return (up_label, up_disabled, down_label, down_disabled) for match ordering."""
+    at_first_match = match_idx == 0
+    at_last_match = match_idx == total_matches - 1
+
+    up_label = "⬆️ Prev Show" if at_first_match and show_idx > 0 else "⬆️ Up"
+    up_disabled = show_idx == 0 and at_first_match
+
+    down_label = (
+        "⬇️ Next Show" if at_last_match and show_idx < total_shows - 1 else "⬇️ Down"
+    )
+    down_disabled = show_idx == total_shows - 1 and at_last_match
+
+    return up_label, up_disabled, down_label, down_disabled
 
 
 def validate_team_selections(teams: list[list[str]]) -> str | None:

@@ -1,4 +1,6 @@
 Character,Gender,Team,Tier,Wins,Losses,Draws,Matches,Win %
+Kane,Male,The Brothers of Destruction,5,1,0,0,1,100.0
+Stone Cold,Male,,5,1,0,0,1,100.0
 AJ Lee,Female,,5,0,0,0,0,0.0
 AJ Styles,Male,The Club,4,0,0,0,0,0.0
 Alexa Bliss,Female,Alexa Bliss & Asuka,3,0,0,0,0,0.0
@@ -49,7 +51,6 @@ JBL,Male,,3,0,0,0,0,0.0
 Jeff Hardy,Male,The Hardy Boys,2,0,0,0,0,0.0
 Jey Uso,Male,,2,0,0,0,0,0.0
 John Cena,Male,,5,0,0,0,0,0.0
-Kane,Male,The Brothers of Destruction,5,0,0,0,0,0.0
 Kelvin Nash,Male,nWo,3,0,0,0,0,0.0
 Kelvin Owens,Male,Kevin Owens & Sami Zayn,3,0,0,0,0,0.0
 Kofi Kingston,Male,,1,0,0,0,0,0.0
@@ -94,8 +95,6 @@ Sin Cara,Male,,1,0,0,0,0,0.0
 Stacy Keibler,Female,,1,0,0,0,0,0.0
 Stephanie McMahon,Female,,1,0,0,0,0,0.0
 Stephanie Vaquer,Female,,4,0,0,0,0,0.0
-Sting,Male,Main Event Mafia,4,0,0,0,0,0.0
-Stone Cold,Male,,5,0,0,0,0,0.0
 The Great Khali,Male,,3,0,0,0,0,0.0
 The Hurricane,Male,,1,0,0,0,0,0.0
 The Miz,Male,Awesome Truth,2,0,0,0,0,0.0
@@ -106,9 +105,10 @@ Triple H,Male,The Evolution,5,0,0,0,0,0.0
 Trish Stratus,Female,,5,0,0,0,0,0.0
 Ultimate Warrior,Male,,3,0,0,0,0,0.0
 Umaga,Male,Samoan Dynasty,3,0,0,0,0,0.0
-Undertaker,Male,The Brothers of Destruction,5,0,0,0,0,0.0
 Victoria,Female,,4,0,0,0,0,0.0
 Wade Barrett,Male,,1,0,0,0,0,0.0
 William Regal,Male,,1,0,0,0,0,0.0
 X-Pac,Male,nWo,1,0,0,0,0,0.0
 Yokozuna,Male,,2,0,0,0,0,0.0
+Sting,Male,Main Event Mafia,4,0,1,0,1,0.0
+Undertaker,Male,The Brothers of Destruction,5,0,1,0,1,0.0

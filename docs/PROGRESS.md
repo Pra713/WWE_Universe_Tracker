@@ -2,7 +2,7 @@
 
 Use this file to track progress across sessions. Update the status and notes after completing and verifying each step.
 
-**Current Phase:** Step 4 code complete — awaiting verification, then **Step 5**
+**Current Phase:** Step 5 code complete — awaiting verification, then **Step 6**
 
 ---
 
@@ -13,8 +13,8 @@ Use this file to track progress across sessions. Update the status and notes aft
 | **Step 1** | Project Setup, Tooling & Reference Data | `[x] Done` | `pytest` + `ruff check .` |
 | **Step 2** | Domain Models & Local Storage Repository (CSV / Excel) | `[x] Done` | `pytest tests/test_models.py tests/test_local_repo.py` + `ruff check .` |
 | **Step 3** | Core Business Logic Services (Matches, Reordering, Titles, Stats) | `[x] Done` | `pytest` + `ruff check .` |
-| **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[~] Ready to Verify` | `pytest` + `ruff check .` + `streamlit run app.py` |
-| **Step 5** | Full Match Editing & Reordering UI (Within & Across Shows) | `[ ] Not Started` | `streamlit run app.py` — edit, delete, move up/down & across shows |
+| **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
+| **Step 5** | Full Match Editing & Reordering UI (Within & Across Shows) | `[~] Ready to Verify` | `pytest` + `ruff check .` + `streamlit run app.py` |
 | **Step 6** | Page 2 (Championships & MitB) & Page 3 (Roster Statistics) | `[ ] Not Started` | `streamlit run app.py` — verify title updates, initial/vacate, W/L/D stats |
 | **Step 7** | Google Drive / Google Sheets Backend & CSV/Excel Import-Export | `[ ] Not Started` | Switch backend to `gsheets` & verify live Google Sheet sync |
 | **Step 8** | Android Mobile Polish & Free Deployment (Streamlit Community Cloud) | `[ ] Not Started` | Open live HTTPS URL on laptop & Android phone |
@@ -47,12 +47,12 @@ Use this file to track progress across sessions. Update the status and notes aft
 - [x] Update `app.py` with `st.navigation` multi-page shell (Shows & Matches, Championships & MitB, Roster Stats)
 - [x] Implement Page 1 (`ui/shows_page.py`): view historical shows & matches (latest expanded first)
 - [x] Implement "Start a New Show" picker from `shows.csv` and dynamic "Add Match to Latest Show" form (defaults: `Normal`, `2` teams × `1` wrestler, optional reward, 3-state winner, optional note)
-- [x] Add UI helper & AppTest smoke coverage (`tests/test_ui_components.py`) — ready for verification
+- [x] Add UI helper & AppTest smoke coverage (`tests/test_ui_components.py`) — verified with `pytest`, `ruff check .`, and `streamlit run app.py`
 
 ### Step 5: Full Match Editing & Reordering UI
-- [ ] Add ability to add a match to any previous show
-- [ ] Add in-place Edit Match and Delete Match (with confirmation)
-- [ ] Add Move Up / Move Down controls (within show and across previous/next show)
+- [x] Add ability to add a match to any previous show (both via Target Show selector and inline `➕ Add Match to This Show` inside each show)
+- [x] Add in-place Edit Match (using shared `_render_match_fields` helper) and Delete Match (with inline confirmation) + Delete Empty Show
+- [x] Add Move Up / Move Down controls with clear boundary labels (`⬆️ Prev Show` / `⬇️ Next Show`) and direct show reassignment in Edit mode — ready for verification
 
 ### Step 6: Page 2 (Championships & MitB) & Page 3 (Roster Statistics)
 - [ ] Build Championships page showing all titles + Men's/Women's MitB, Vacant indicators, and manual Set/Vacate/Cash-In controls
@@ -85,4 +85,5 @@ Use this file to track progress across sessions. Update the status and notes aft
 - **2026-12-06 (Step 1):** Created project scaffolding (`.gitignore`, `pyproject.toml`, `requirements.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `src/wwe_tracker/` package structure, `app.py`, and `tests/test_smoke.py`). User verified Step 1 in `wwe-tracker` conda environment.
 - **2026-12-06 (Step 2):** Implemented Pydantic models (`models/reference.py`, `models/tracker.py`, `models/validators.py`), canonical `TABLE_COLUMNS` (`storage/schemas.py`), `BaseRepository` (`storage/base.py`), `LocalFileRepository` for CSV & Excel (`storage/local_repo.py`), and tests (`tests/test_models.py`, `tests/test_local_repo.py`). Verified passing `pytest` and `ruff check .`.
 - **2026-12-06 (Step 3):** Implemented `match_service.py`, `title_service.py`, `stats_service.py`, `sync_service.py`, and unit tests (`test_match_service.py`, `test_title_service.py`, `test_stats_service.py`). Verified passing `pytest` and `ruff check .`.
-- **2026-12-06 (Step 4):** Built Streamlit `st.navigation` shell (`app.py`), shared UI helpers (`ui/components.py`), Page 1 core workflow (`ui/shows_page.py`), Page 2/3 previews (`ui/titles_page.py`, `ui/stats_page.py`), and `tests/test_ui_components.py`. Pending verification.
+- **2026-12-06 (Step 4):** Built Streamlit `st.navigation` shell (`app.py`), shared UI helpers (`ui/components.py`), Page 1 core workflow (`ui/shows_page.py`), Page 2/3 previews (`ui/titles_page.py`, `ui/stats_page.py`), and `tests/test_ui_components.py`. Verified passing `pytest`, `ruff check .`, and `streamlit run app.py`.
+- **2026-12-06 (Step 5):** Added full match editing, deletion with confirmation, within-show & cross-show Move Up/Down (`⬆️ Prev Show` / `⬇️ Next Show`), target-show & inline previous-show match adding, empty show deletion, and expanded UI unit tests. Pending verification.
