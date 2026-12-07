@@ -23,7 +23,6 @@ from wwe_tracker.ui.components import (
     render_flash,
     result_status_to_mode,
     set_flash,
-    today_iso,
     validate_team_selections,
 )
 
@@ -81,7 +80,7 @@ def _render_start_show_section(repo: BaseRepository, show_names: list[str]) -> N
         st.form("start_new_show_form", clear_on_submit=True),
     ):
         selected_show = st.selectbox("Select Show", options=show_names)
-        show_date = st.text_input("Date (optional)", value=today_iso())
+        show_date = st.text_input("Date (optional)", value="")
         show_note = st.text_input("Show Note (optional)", value="")
         submitted = st.form_submit_button(
             "Start Show",
