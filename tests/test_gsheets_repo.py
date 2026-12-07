@@ -3,7 +3,13 @@
 from typing import Any
 
 from wwe_tracker.config import DATA_DIR
-from wwe_tracker.services import add_match, add_title_adjustment, start_new_show
+from wwe_tracker.services import (
+    add_match,
+    add_title_adjustment,
+    delete_match,
+    start_new_show,
+    sync_derived_tables,
+)
 from wwe_tracker.storage import ALL_TABLES, GoogleSheetsRepository, extract_spreadsheet_id
 
 
@@ -13,12 +19,14 @@ class _FakeWorksheet:
         self.rows: list[list[str]] = []
         self.read_calls = 0
         self.write_calls = 0
+        self.clear_calls = 0
 
     def get_all_values(self) -> list[list[str]]:
         self.read_calls += 1
         return [list(row) for row in self.rows]
 
     def clear(self) -> None:
+        self.clear_calls += 1
         self.rows = []
 
     def update(self, values: list[list[Any]], *, value_input_option: str = "RAW") -> None:
@@ -107,3 +115,35 @@ def test_gsheets_round_trip_after_cache_refresh() -> None:
     assert champions["Undisputed WWE Championship"].holders == ["Cody Rhodes"]
     assert stats["Cody Rhodes"].wins == 1
     assert stats["Roman Reigns"].losses == 1
+
+
+def test_gsheets_skips_unchanged_writes_and_clears_only_when_shrinking() -> None:
+    """Scheduled matches skip unchanged derived writes and only shrinking clears."""
+    fake_sheet = _FakeSpreadsheet()
+    repo = GoogleSheetsRepository(fake_sheet, seed_dir=DATA_DIR)
+    repo.ensure_all_tabs()
+    sync_derived_tables(repo)
+
+    show1 = start_new_show(repo, "RAW")
+    champs_ws = fake_sheet._sheets["current_champions"]
+    stats_ws = fake_sheet._sheets["roster_stats"]
+    matches_ws = fake_sheet._sheets["matches"]
+
+    champs_writes_before = champs_ws.write_calls
+    stats_writes_before = stats_ws.write_calls
+    matches_clears_before = matches_ws.clear_calls
+
+    # Adding a Scheduled match only writes `matches` (not champions or stats)
+    m1 = add_match(
+        repo,
+        show_event_id=show1.show_event_id,
+        teams=[["John Cena"], ["The Rock"]],
+        result_status="Scheduled",
+    )
+    assert champs_ws.write_calls == champs_writes_before
+    assert stats_ws.write_calls == stats_writes_before
+    assert matches_ws.clear_calls == matches_clears_before
+
+    # Deleting that match shrinks `matches`, triggering clear()
+    delete_match(repo, m1.match_id)
+    assert matches_ws.clear_calls == matches_clears_before + 1

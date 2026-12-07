@@ -21,6 +21,31 @@ from wwe_tracker.ui import (  # noqa: E402
 from wwe_tracker.ui.components import get_backend_label  # noqa: E402
 
 
+def _inject_mobile_styles() -> None:
+    """Apply lightweight CSS tweaks for comfortable touch targets on Android phones."""
+    st.markdown(
+        """
+        <style>
+        div.stButton > button, div.stDownloadButton > button {
+            min-height: 2.6rem;
+        }
+        div[data-testid="stRadio"] > div {
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        @media (max-width: 640px) {
+            .block-container {
+                padding-top: 1.5rem;
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+            }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def main() -> None:
     """Configure app shell and multi-page navigation."""
     st.set_page_config(
@@ -28,6 +53,7 @@ def main() -> None:
         page_icon="🏆",
         layout="centered",
     )
+    _inject_mobile_styles()
 
     repo = get_repository()
 

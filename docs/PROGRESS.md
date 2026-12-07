@@ -2,7 +2,7 @@
 
 Use this file to track progress across sessions. Update the status and notes after completing and verifying each step.
 
-**Current Phase:** Step 7 code complete — awaiting verification, then **Step 8**
+**Current Phase:** Step 8 code complete — ready for final verification & cloud deployment
 
 ---
 
@@ -16,8 +16,8 @@ Use this file to track progress across sessions. Update the status and notes aft
 | **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
 | **Step 5** | Full Match Editing & Reordering UI (Within & Across Shows) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
 | **Step 6** | Page 2 (Championships & MitB) & Page 3 (Roster Statistics) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
-| **Step 7** | Google Drive / Google Sheets Backend & CSV/Excel Import-Export | `[~] Ready to Verify` | `pytest` + `ruff check .` + live Google Sheet test |
-| **Step 8** | Android Mobile Polish & Free Deployment (Streamlit Community Cloud) | `[ ] Not Started` | Open live HTTPS URL on laptop & Android phone |
+| **Step 7** | Google Drive / Google Sheets Backend & CSV/Excel Import-Export | `[x] Done` | `pytest` + `ruff check .` + live Google Sheet sync verified |
+| **Step 8** | Android Mobile Polish & Free Deployment (Streamlit Community Cloud) | `[~] Ready to Verify` | `pytest` + `ruff check .` + open live URL on laptop & Android |
 
 ---
 
@@ -64,12 +64,12 @@ Use this file to track progress across sessions. Update the status and notes aft
 ### Step 7: Google Drive / Google Sheets Backend & CSV/Excel Import-Export
 - [x] Document Google Cloud Service Account + Google Sheet sharing setup (`docs/GOOGLE_DRIVE_SETUP.md`)
 - [x] Implement `GoogleSheetsRepository` (`storage/gsheets_repo.py`) with in-memory caching, auto-seeding from `data/*.csv`, `ensure_all_tabs()`, and `refresh_cache()`
-- [x] Wire secrets-based `gsheets` vs `local` backend selection (`ui/components.py`), sidebar & Data page Refresh/Sync controls, and mock unit tests (`tests/test_gsheets_repo.py`) — ready for verification
+- [x] Wire secrets-based `gsheets` vs `local` backend selection (`ui/components.py`), sidebar & Data page Refresh/Sync controls, and mock unit tests (`tests/test_gsheets_repo.py`) — verified live with Google Drive
 
 ### Step 8: Android Mobile Polish & Free Cloud Deployment
-- [ ] Optimize card layouts, controls, and spacing for Android phone screens
-- [ ] Push to GitHub and deploy to Streamlit Community Cloud with `st.secrets`
-- [ ] Verify end-to-end on laptop and Android phone
+- [x] Optimize `GoogleSheetsRepository.write_table` to skip unchanged tables and avoid unnecessary `clear()` calls (tested in `tests/test_gsheets_repo.py`)
+- [x] Add mobile-friendly touch target & responsive padding CSS in `app.py`
+- [x] Add `README.md` and `docs/DEPLOYMENT.md` for GitHub + Streamlit Community Cloud deployment and Android Home Screen pinning — ready for final verification & deploy
 
 ---
 
@@ -90,4 +90,5 @@ Use this file to track progress across sessions. Update the status and notes aft
 - **2026-12-06 (Step 4):** Built Streamlit `st.navigation` shell (`app.py`), shared UI helpers (`ui/components.py`), Page 1 core workflow (`ui/shows_page.py`), Page 2/3 previews (`ui/titles_page.py`, `ui/stats_page.py`), and `tests/test_ui_components.py`. Verified passing `pytest`, `ruff check .`, and `streamlit run app.py`.
 - **2026-12-06 (Step 5):** Added full match editing, deletion with confirmation, within-show & cross-show Move Up/Down (`⬆️ Prev Show` / `⬇️ Next Show`), target-show & inline previous-show match adding, empty show deletion, handicap match support (1 compulsory wrestler per team), chronological default history order, `Data & Backup` page (`backup_service.py`, `data_page.py`), and `st.session_state` flash feedback across reruns. Verified passing.
 - **2026-12-06 (Step 6):** Built full Page 2 (`ui/titles_page.py`: Championships & MitB cards, initial/mid-universe Set & Vacate, MitB Cash-In, adjustment undo) and Page 3 (`ui/stats_page.py`: summary metrics, search, Gender/Tier/Team/Active filters, sorting), plus `delete_title_adjustment`, `filter_roster_stats`, and multi-page `AppTest` checks. Verified passing.
-- **2026-12-06 (Step 7):** Implemented `GoogleSheetsRepository` (`storage/gsheets_repo.py`) with caching, automatic reference CSV seeding, and URL/ID parsing; wired `st.secrets` backend switching and Google Drive Refresh/Sync controls into `app.py` and `data_page.py`; added `tests/test_gsheets_repo.py` and `docs/GOOGLE_DRIVE_SETUP.md`. Pending verification.
+- **2026-12-06 (Step 7):** Implemented `GoogleSheetsRepository` (`storage/gsheets_repo.py`) with caching, automatic reference CSV seeding, and URL/ID parsing; wired `st.secrets` backend switching and Google Drive Refresh/Sync controls into `app.py` and `data_page.py`; added `tests/test_gsheets_repo.py` and `docs/GOOGLE_DRIVE_SETUP.md`. Verified live Google Drive sync after fixing `.streamlit/secrets.toml` TOML syntax and system clock sync.
+- **2026-12-06 (Step 8):** Added Google Sheets write optimization (skips unchanged derived tables and redundant `clear()` calls), added mobile touch-target CSS polish in `app.py`, and created `README.md` + `docs/DEPLOYMENT.md`. Pending final test check and Streamlit Community Cloud deployment.

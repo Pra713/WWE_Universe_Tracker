@@ -43,6 +43,7 @@ class GoogleSheetsRepository(BaseRepository):
         self.spreadsheet = spreadsheet
         self.seed_dir = Path(seed_dir) if seed_dir is not None else None
         self._table_cache: dict[str, pd.DataFrame] = {}
+        self._last_synced_rows: dict[str, list[list[str]]] = {}
         self._worksheets: dict[str, Any] | None = None
 
     @classmethod
@@ -68,6 +69,7 @@ class GoogleSheetsRepository(BaseRepository):
     def refresh_cache(self) -> None:
         """Clear cached worksheets and DataFrames so the next read fetches live Drive data."""
         self._table_cache.clear()
+        self._last_synced_rows.clear()
         self._worksheets = None
 
     def ensure_all_tabs(self) -> None:
@@ -106,20 +108,37 @@ class GoogleSheetsRepository(BaseRepository):
         ]
         df = pd.DataFrame(rows, columns=headers).reindex(columns=TABLE_COLUMNS[table_name])
         self._table_cache[table_name] = df.copy()
+        self._last_synced_rows[table_name] = self._stringify_payload(
+            self._dataframe_to_rows(table_name, df)
+        )
         return df
 
     def write_table(self, table_name: str, df: pd.DataFrame) -> None:
-        """Write a DataFrame to its Google Sheet tab and update the in-memory cache."""
+        """Write a DataFrame to Google Sheets, skipping unchanged tables."""
         self._validate_table_name(table_name)
         canonical_df = df.reindex(columns=TABLE_COLUMNS[table_name])
+        payload = self._dataframe_to_rows(table_name, canonical_df)
+        str_payload = self._stringify_payload(payload)
+
+        worksheets = self._get_worksheets()
+        if (
+            table_name in worksheets
+            and self._last_synced_rows.get(table_name) == str_payload
+        ):
+            self._table_cache[table_name] = canonical_df.copy()
+            return
+
         worksheet = self._get_or_create_worksheet(
             table_name,
             rows=max(len(canonical_df) + 20, 50),
             cols=max(len(TABLE_COLUMNS[table_name]), 5),
         )
-        payload = self._dataframe_to_rows(table_name, canonical_df)
-        worksheet.clear()
+        previous_rows = self._last_synced_rows.get(table_name)
+        if previous_rows is not None and len(str_payload) < len(previous_rows):
+            worksheet.clear()
+
         worksheet.update(payload, value_input_option="RAW")
+        self._last_synced_rows[table_name] = str_payload
         self._table_cache[table_name] = canonical_df.copy()
 
     def _get_worksheets(self) -> dict[str, Any]:
@@ -153,6 +172,10 @@ class GoogleSheetsRepository(BaseRepository):
         for record in df.to_dict(orient="records"):
             rows.append([_to_sheet_cell(record.get(col)) for col in columns])
         return rows
+
+    @staticmethod
+    def _stringify_payload(payload: list[list[Any]]) -> list[list[str]]:
+        return [[str(cell) for cell in row] for row in payload]
 
     @staticmethod
     def _validate_table_name(table_name: str) -> None:
