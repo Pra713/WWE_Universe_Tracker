@@ -10,6 +10,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from wwe_tracker import __version__  # noqa: E402
+from wwe_tracker.storage import GoogleSheetsRepository  # noqa: E402
 from wwe_tracker.ui import (  # noqa: E402
     get_repository,
     render_data_page,
@@ -17,6 +18,7 @@ from wwe_tracker.ui import (  # noqa: E402
     render_stats_page,
     render_titles_page,
 )
+from wwe_tracker.ui.components import get_backend_label  # noqa: E402
 
 
 def main() -> None:
@@ -52,6 +54,13 @@ def main() -> None:
 
     with st.sidebar:
         st.caption(f"WWE Universe Tracker v{__version__}")
+        st.caption(f"Storage: **{get_backend_label(repo)}**")
+        if isinstance(repo, GoogleSheetsRepository) and st.button(
+            "🔄 Refresh from Drive",
+            use_container_width=True,
+        ):
+            repo.refresh_cache()
+            st.rerun()
 
     navigation.run()
 

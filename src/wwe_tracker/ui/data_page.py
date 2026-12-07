@@ -9,13 +9,18 @@ from wwe_tracker.services import (
     import_universe_excel_bytes,
     reset_universe,
 )
-from wwe_tracker.storage import BaseRepository
-from wwe_tracker.ui.components import render_flash, set_flash
+from wwe_tracker.storage import BaseRepository, GoogleSheetsRepository
+from wwe_tracker.ui.components import get_backend_label, render_flash, set_flash
 
 
 def render_data_page(repo: BaseRepository) -> None:
-    """Render export, import, and universe reset controls."""
+    """Render storage status, export, import, and universe reset controls."""
     st.header("Data & Backup")
+    st.caption(f"Active storage backend: **{get_backend_label(repo)}**")
+
+    if isinstance(repo, GoogleSheetsRepository):
+        _render_gsheets_controls(repo)
+        st.divider()
 
     show_events = repo.load_show_events()
     matches = repo.load_matches()
@@ -32,6 +37,25 @@ def render_data_page(repo: BaseRepository) -> None:
     _render_import_section(repo)
     st.divider()
     _render_reset_section(repo)
+
+
+def _render_gsheets_controls(repo: GoogleSheetsRepository) -> None:
+    st.subheader("Google Drive Sync")
+    render_flash("data_gsheets_flash")
+    col_refresh, col_tabs = st.columns(2)
+    with col_refresh:
+        if st.button("🔄 Refresh from Drive", use_container_width=True):
+            repo.refresh_cache()
+            set_flash("Reloaded latest data from Google Drive.", key="data_gsheets_flash")
+            st.rerun()
+    with col_tabs:
+        if st.button("📑 Sync All Sheet Tabs", use_container_width=True):
+            repo.ensure_all_tabs()
+            set_flash(
+                "Verified all 9 tabs exist in your Google Sheet.",
+                key="data_gsheets_flash",
+            )
+            st.rerun()
 
 
 def _render_export_section(repo: BaseRepository) -> None:

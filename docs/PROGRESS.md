@@ -2,7 +2,7 @@
 
 Use this file to track progress across sessions. Update the status and notes after completing and verifying each step.
 
-**Current Phase:** Step 6 code complete — awaiting verification, then **Step 7**
+**Current Phase:** Step 7 code complete — awaiting verification, then **Step 8**
 
 ---
 
@@ -15,8 +15,8 @@ Use this file to track progress across sessions. Update the status and notes aft
 | **Step 3** | Core Business Logic Services (Matches, Reordering, Titles, Stats) | `[x] Done` | `pytest` + `ruff check .` |
 | **Step 4** | Streamlit App Shell & Page 1 (View Shows, Start Show, Add Match) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
 | **Step 5** | Full Match Editing & Reordering UI (Within & Across Shows) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
-| **Step 6** | Page 2 (Championships & MitB) & Page 3 (Roster Statistics) | `[~] Ready to Verify` | `pytest` + `ruff check .` + `streamlit run app.py` |
-| **Step 7** | Google Drive / Google Sheets Backend & CSV/Excel Import-Export | `[ ] Not Started` | Switch backend to `gsheets` & verify live Google Sheet sync |
+| **Step 6** | Page 2 (Championships & MitB) & Page 3 (Roster Statistics) | `[x] Done` | `pytest` + `ruff check .` + `streamlit run app.py` |
+| **Step 7** | Google Drive / Google Sheets Backend & CSV/Excel Import-Export | `[~] Ready to Verify` | `pytest` + `ruff check .` + live Google Sheet test |
 | **Step 8** | Android Mobile Polish & Free Deployment (Streamlit Community Cloud) | `[ ] Not Started` | Open live HTTPS URL on laptop & Android phone |
 
 ---
@@ -59,12 +59,12 @@ Use this file to track progress across sessions. Update the status and notes aft
 ### Step 6: Page 2 (Championships & MitB) & Page 3 (Roster Statistics)
 - [x] Build Championships & MitB page (`ui/titles_page.py`) showing all 6 championships + `Men's MitB` + `Women's MitB`, `Vacant` status, won-on show, defenses, initial/mid-universe Set & Vacate controls, MitB Cash-In flow, and adjustment undo log
 - [x] Build Roster Statistics page (`ui/stats_page.py`) with summary metrics, search, sorting, and filters (`Gender`, `Tier`, `Team`, `Active only`)
-- [x] Add unit & AppTest coverage for `delete_title_adjustment`, `filter_roster_stats`, and all 4 pages — ready for verification
+- [x] Add unit & AppTest coverage for `delete_title_adjustment`, `filter_roster_stats`, and all 4 pages — verified with `pytest`, `ruff check .`, and `streamlit run app.py`
 
 ### Step 7: Google Drive / Google Sheets Backend & CSV/Excel Import-Export
-- [ ] Document & guide Google Cloud Service Account + Google Sheet sharing setup
-- [ ] Implement `GoogleSheetsRepository` with Streamlit caching & batch writes
-- [ ] Add CSV/Excel import & export utilities in the UI
+- [x] Document Google Cloud Service Account + Google Sheet sharing setup (`docs/GOOGLE_DRIVE_SETUP.md`)
+- [x] Implement `GoogleSheetsRepository` (`storage/gsheets_repo.py`) with in-memory caching, auto-seeding from `data/*.csv`, `ensure_all_tabs()`, and `refresh_cache()`
+- [x] Wire secrets-based `gsheets` vs `local` backend selection (`ui/components.py`), sidebar & Data page Refresh/Sync controls, and mock unit tests (`tests/test_gsheets_repo.py`) — ready for verification
 
 ### Step 8: Android Mobile Polish & Free Cloud Deployment
 - [ ] Optimize card layouts, controls, and spacing for Android phone screens
@@ -89,4 +89,5 @@ Use this file to track progress across sessions. Update the status and notes aft
 - **2026-12-06 (Step 3):** Implemented `match_service.py`, `title_service.py`, `stats_service.py`, `sync_service.py`, and unit tests (`test_match_service.py`, `test_title_service.py`, `test_stats_service.py`). Verified passing `pytest` and `ruff check .`.
 - **2026-12-06 (Step 4):** Built Streamlit `st.navigation` shell (`app.py`), shared UI helpers (`ui/components.py`), Page 1 core workflow (`ui/shows_page.py`), Page 2/3 previews (`ui/titles_page.py`, `ui/stats_page.py`), and `tests/test_ui_components.py`. Verified passing `pytest`, `ruff check .`, and `streamlit run app.py`.
 - **2026-12-06 (Step 5):** Added full match editing, deletion with confirmation, within-show & cross-show Move Up/Down (`⬆️ Prev Show` / `⬇️ Next Show`), target-show & inline previous-show match adding, empty show deletion, handicap match support (1 compulsory wrestler per team), chronological default history order, `Data & Backup` page (`backup_service.py`, `data_page.py`), and `st.session_state` flash feedback across reruns. Verified passing.
-- **2026-12-06 (Step 6):** Built full Page 2 (`ui/titles_page.py`: Championships & MitB cards, initial/mid-universe Set & Vacate, MitB Cash-In, adjustment undo) and Page 3 (`ui/stats_page.py`: summary metrics, search, Gender/Tier/Team/Active filters, sorting), plus `delete_title_adjustment`, `filter_roster_stats`, and multi-page `AppTest` checks. Pending verification.
+- **2026-12-06 (Step 6):** Built full Page 2 (`ui/titles_page.py`: Championships & MitB cards, initial/mid-universe Set & Vacate, MitB Cash-In, adjustment undo) and Page 3 (`ui/stats_page.py`: summary metrics, search, Gender/Tier/Team/Active filters, sorting), plus `delete_title_adjustment`, `filter_roster_stats`, and multi-page `AppTest` checks. Verified passing.
+- **2026-12-06 (Step 7):** Implemented `GoogleSheetsRepository` (`storage/gsheets_repo.py`) with caching, automatic reference CSV seeding, and URL/ID parsing; wired `st.secrets` backend switching and Google Drive Refresh/Sync controls into `app.py` and `data_page.py`; added `tests/test_gsheets_repo.py` and `docs/GOOGLE_DRIVE_SETUP.md`. Pending verification.

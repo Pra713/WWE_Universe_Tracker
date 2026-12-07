@@ -1,15 +1,16 @@
 """Shared UI helpers, formatting utilities, and repository factory."""
 
+import json
 import os
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import streamlit as st
 
 from wwe_tracker.config import DATA_DIR
 from wwe_tracker.models import Match, ResultStatus, ShowEvent
-from wwe_tracker.storage import BaseRepository, LocalFileRepository
+from wwe_tracker.storage import BaseRepository, GoogleSheetsRepository, LocalFileRepository
 
 RESULT_MODE_OPTIONS = [
     "Blank (Scheduled)",
@@ -25,13 +26,56 @@ _STATUS_TO_MODE: dict[ResultStatus, str] = {
 
 
 def get_repository(data_dir: Path | None = None) -> BaseRepository:
-    """Return the configured repository backend for the current session."""
+    """Return the configured repository backend (Google Sheets or local CSV)."""
     if data_dir is not None:
-        resolved_dir = data_dir
-    else:
-        env_dir = os.environ.get("WWE_TRACKER_DATA_DIR", "").strip()
-        resolved_dir = Path(env_dir) if env_dir else DATA_DIR
-    return LocalFileRepository(data_dir=resolved_dir, file_format="csv")
+        return LocalFileRepository(data_dir=data_dir, file_format="csv")
+
+    env_dir = os.environ.get("WWE_TRACKER_DATA_DIR", "").strip()
+    if env_dir:
+        return LocalFileRepository(data_dir=Path(env_dir), file_format="csv")
+
+    gsheets_cfg = _read_gsheets_secrets()
+    if gsheets_cfg is not None:
+        spreadsheet_id, service_account_json = gsheets_cfg
+        return _cached_gsheets_repository(spreadsheet_id, service_account_json)
+
+    return LocalFileRepository(data_dir=DATA_DIR, file_format="csv")
+
+
+def get_backend_label(repo: BaseRepository) -> str:
+    """Return a user-friendly label describing the active storage backend."""
+    if isinstance(repo, GoogleSheetsRepository):
+        return "Google Drive (Sheets)"
+    if isinstance(repo, LocalFileRepository):
+        return "Local Excel (.xlsx)" if repo.file_format == "excel" else "Local CSV"
+    return type(repo).__name__
+
+
+def _read_gsheets_secrets() -> tuple[str, str] | None:
+    try:
+        backend = str(st.secrets.get("storage_backend", "local")).strip().lower()
+        if backend != "gsheets":
+            return None
+        spreadsheet_id = str(st.secrets["gsheets"]["spreadsheet_id"]).strip()
+        service_account = dict(st.secrets["gcp_service_account"])
+    except Exception:
+        return None
+    if not spreadsheet_id or not service_account:
+        return None
+    return spreadsheet_id, json.dumps(service_account, sort_keys=True)
+
+
+@st.cache_resource(show_spinner="Connecting to Google Drive...")
+def _cached_gsheets_repository(
+    spreadsheet_id: str,
+    service_account_json: str,
+) -> GoogleSheetsRepository:
+    info: dict[str, Any] = json.loads(service_account_json)
+    return GoogleSheetsRepository.from_service_account(
+        service_account_info=info,
+        spreadsheet_id=spreadsheet_id,
+        seed_dir=DATA_DIR,
+    )
 
 
 def set_flash(
