@@ -45,7 +45,10 @@ Follow these steps once to connect the WWE Universe Tracker to a Google Sheet st
 1. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` (already gitignored).
 2. Set `storage_backend = "gsheets"`.
 3. Paste your Spreadsheet ID under `[gsheets]`.
-4. Copy the fields from your downloaded `.json` key file into `[gcp_service_account]`:
+4. Copy the fields from your downloaded `.json` key file into `[gcp_service_account]`.
+   > [!IMPORTANT]
+   > `.toml` files use `key = "value"` with **equals signs (`=`)** and **no trailing commas** (unlike `.json` which uses `key: "value",`). Keep `private_key` on a single line with `\n` escapes just as it appears in the JSON file.
+
    ```toml
    storage_backend = "gsheets"
 
@@ -69,3 +72,10 @@ Follow these steps once to connect the WWE Universe Tracker to a Google Sheet st
 
 > [!TIP]
 > You can switch back to local CSV mode anytime by setting `storage_backend = "local"` in `.streamlit/secrets.toml`.
+
+---
+
+## Troubleshooting
+
+- **`invalid_grant: Invalid JWT ... Check your iat and exp values`:** Your computer's system clock/date is out of sync with Google's servers. On Windows, open **Settings → Time & language → Date & time**, enable **Set time automatically**, and click **Sync now**, then refresh the app.
+- **`SpreadsheetNotFound` / permission error:** Make sure your Google Sheet is shared as **Editor** with the exact `client_email` from your service account JSON.

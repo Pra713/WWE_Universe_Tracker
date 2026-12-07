@@ -37,7 +37,13 @@ def get_repository(data_dir: Path | None = None) -> BaseRepository:
     gsheets_cfg = _read_gsheets_secrets()
     if gsheets_cfg is not None:
         spreadsheet_id, service_account_json = gsheets_cfg
-        return _cached_gsheets_repository(spreadsheet_id, service_account_json)
+        try:
+            return _cached_gsheets_repository(spreadsheet_id, service_account_json)
+        except Exception as exc:
+            st.error(
+                f"Failed to connect to Google Sheets ({type(exc).__name__}: {exc}). "
+                "Using Local CSV fallback until resolved."
+            )
 
     return LocalFileRepository(data_dir=DATA_DIR, file_format="csv")
 
@@ -53,14 +59,29 @@ def get_backend_label(repo: BaseRepository) -> str:
 
 def _read_gsheets_secrets() -> tuple[str, str] | None:
     try:
-        backend = str(st.secrets.get("storage_backend", "local")).strip().lower()
-        if backend != "gsheets":
+        has_secrets = bool(st.secrets)
+    except Exception as exc:
+        if "No secrets found" in str(exc) or type(exc).__name__ == "StreamlitSecretNotFoundError":
             return None
+        st.error(f"Could not parse .streamlit/secrets.toml ({type(exc).__name__}: {exc})")
+        return None
+
+    if not has_secrets:
+        return None
+
+    backend = str(st.secrets.get("storage_backend", "local")).strip().lower()
+    if backend != "gsheets":
+        return None
+
+    try:
         spreadsheet_id = str(st.secrets["gsheets"]["spreadsheet_id"]).strip()
         service_account = dict(st.secrets["gcp_service_account"])
-    except Exception:
+    except KeyError as exc:
+        st.error(f"Missing Google Sheets secret key: {exc}. Check .streamlit/secrets.toml.")
         return None
+
     if not spreadsheet_id or not service_account:
+        st.error("Google Sheets spreadsheet_id or gcp_service_account is empty in secrets.toml.")
         return None
     return spreadsheet_id, json.dumps(service_account, sort_keys=True)
 
