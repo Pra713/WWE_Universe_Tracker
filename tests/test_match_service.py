@@ -8,8 +8,10 @@ import pytest
 from wwe_tracker.config import DATA_DIR, REFERENCE_FILES
 from wwe_tracker.services import (
     add_match,
+    build_match_history,
     delete_match,
     delete_show_event,
+    filter_match_history,
     move_match,
     move_match_to_show,
     start_new_show,
@@ -162,3 +164,69 @@ def test_delete_empty_and_non_empty_show(tmp_path: Path) -> None:
     assert len(events) == 1
     assert events[0].show_event_id == show2.show_event_id
     assert events[0].show_order == 1
+
+
+def test_build_and_filter_match_history_by_wrestlers(tmp_path: Path) -> None:
+    """History orders matches start-to-end and filters by one or multiple wrestlers."""
+    repo = _make_repo(tmp_path)
+    s1 = start_new_show(repo, "RAW", date="2026-12-06", note="Season opener")
+    s2 = start_new_show(repo, "SummerSlam", date="2026-12-07")
+
+    add_match(
+        repo,
+        show_event_id=s1.show_event_id,
+        teams=[["John Cena"], ["The Rock"]],
+        result_status="Completed",
+        winner_team=1,
+        note="Opener",
+    )
+    add_match(
+        repo,
+        show_event_id=s1.show_event_id,
+        teams=[["CM Punk"], ["Seth Rollins"]],
+        result_status="Draw",
+    )
+    add_match(
+        repo,
+        show_event_id=s2.show_event_id,
+        match_type="Extreme Rules",
+        teams=[["John Cena", "Cody Rhodes"], ["Roman Reigns", "The Rock"]],
+        num_teams=2,
+        wrestlers_per_team=2,
+        reward="Tag Team Championship",
+        result_status="Completed",
+        winner_team=1,
+    )
+
+    rows = build_match_history(repo.load_show_events(), repo.load_matches())
+    assert [(r.show_order, r.match_order) for r in rows] == [(1, 1), (1, 2), (2, 1)]
+    assert rows[0].to_table_row()["Show Note"] == "Season opener"
+    assert rows[2].to_table_row()["Format"] == "2v2"
+
+    # Single wrestler filter
+    punk_rows = filter_match_history(rows, wrestlers=["CM Punk"])
+    assert [r.matchup for r in punk_rows] == ["CM Punk vs. Seth Rollins"]
+
+    # Multiple wrestlers: OR mode (any selected)
+    any_rows = filter_match_history(rows, wrestlers=["CM Punk", "Roman Reigns"])
+    assert len(any_rows) == 2
+
+    # Multiple wrestlers: AND mode (all selected in same match)
+    both_rows = filter_match_history(
+        rows,
+        wrestlers=["John Cena", "The Rock"],
+        match_all_wrestlers=True,
+    )
+    assert len(both_rows) == 2
+
+    co_tag_rows = filter_match_history(
+        rows,
+        wrestlers=["John Cena", "Cody Rhodes"],
+        match_all_wrestlers=True,
+    )
+    assert len(co_tag_rows) == 1
+    assert co_tag_rows[0].show_name == "SummerSlam"
+
+    # Reverse chronological order
+    rev_rows = filter_match_history(rows, newest_first=True)
+    assert [(r.show_order, r.match_order) for r in rev_rows] == [(2, 1), (1, 2), (1, 1)]

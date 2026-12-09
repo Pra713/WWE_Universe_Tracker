@@ -8,9 +8,12 @@ from wwe_tracker.services.backup_service import (
     reset_universe,
 )
 from wwe_tracker.services.match_service import (
+    MatchHistoryRow,
     add_match,
+    build_match_history,
     delete_match,
     delete_show_event,
+    filter_match_history,
     move_match,
     move_match_to_show,
     start_new_show,
@@ -27,8 +30,10 @@ from wwe_tracker.services.title_service import (
 )
 
 __all__ = [
+    "MatchHistoryRow",
     "add_match",
     "add_title_adjustment",
+    "build_match_history",
     "cash_in_mitb",
     "compute_current_champions",
     "compute_roster_stats",
@@ -37,6 +42,7 @@ __all__ = [
     "delete_title_adjustment",
     "export_universe_csv_zip_bytes",
     "export_universe_excel_bytes",
+    "filter_match_history",
     "filter_roster_stats",
     "import_universe_csv_zip_bytes",
     "import_universe_excel_bytes",

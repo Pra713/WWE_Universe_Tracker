@@ -39,9 +39,10 @@ This document captures the agreed architecture, data schemas, and engineering st
 ┌───────────────────────────────────────────────────────────┐
 │  Presentation Layer (src/wwe_tracker/ui/)                 │
 │  • Page 1: Shows & Matches (history, add, edit, reorder)  │
-│  • Page 2: Championships & MitB (current holders/vacate)  │
-│  • Page 3: Roster Statistics (W/L/D, filters)             │
-│  • Utility: Import/Export CSV & Excel, Sync Refresh       │
+│  • Page 2: Match History (tabular log & wrestler filter)  │
+│  • Page 3: Championships & MitB (current holders/vacate)  │
+│  • Page 4: Roster Statistics (W/L/D, filters)             │
+│  • Utility: Data & Backup (Import/Export, Sync, Reset)    │
 └───────────────────────────┬───────────────────────────────┘
                             │
                             ▼
@@ -132,6 +133,7 @@ d:\Scripts\Python\Temp\AGY Try 2\
 │       │   └── backup_service.py
 │       └── ui/
 │           ├── shows_page.py
+│           ├── history_page.py
 │           ├── titles_page.py
 │           ├── stats_page.py
 │           ├── data_page.py

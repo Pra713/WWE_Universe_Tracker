@@ -108,7 +108,12 @@ def test_app_renders_cleanly_with_existing_shows_and_matches(
     app_test.run()
     assert not app_test.exception
 
-    for render_fn in ("render_titles_page", "render_stats_page", "render_data_page"):
+    for render_fn in (
+        "render_history_page",
+        "render_titles_page",
+        "render_stats_page",
+        "render_data_page",
+    ):
         page_script = (
             "from wwe_tracker.ui import get_repository, "
             f"{render_fn}\n"

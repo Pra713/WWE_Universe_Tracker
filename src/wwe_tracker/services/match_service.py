@@ -1,6 +1,7 @@
 """Show event and match management service, including within- and cross-show reordering."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Literal
 
 from wwe_tracker.models import Match, ResultStatus, ShowEvent
@@ -293,6 +294,116 @@ def move_match_to_show(
     repo.save_matches(flattened)
     sync_derived_tables(repo)
     return next(match for match in flattened if match.match_id == match_id)
+
+
+@dataclass(frozen=True)
+class MatchHistoryRow:
+    """Flattened chronological match entry enriched with parent show details."""
+
+    show_order: int
+    show_name: str
+    date: str
+    show_note: str
+    match_order: int
+    match_type: str
+    format_label: str
+    num_teams: int
+    wrestlers_per_team: int
+    matchup: str
+    reward: str
+    result_status: ResultStatus
+    winners: str
+    note: str
+    participants: tuple[str, ...]
+
+    def to_table_row(self) -> dict[str, object]:
+        """Convert row to display-ready dictionary for tabular rendering."""
+        return {
+            "Show #": self.show_order,
+            "Show": self.show_name,
+            "Date": self.date,
+            "Match #": self.match_order,
+            "Match Type": self.match_type,
+            "Format": self.format_label,
+            "Teams": self.num_teams,
+            "Per Team": self.wrestlers_per_team,
+            "Matchup": self.matchup,
+            "Reward": self.reward,
+            "Result": self.result_status,
+            "Winner(s)": self.winners,
+            "Note": self.note,
+            "Show Note": self.show_note,
+        }
+
+
+def build_match_history(
+    show_events: Sequence[ShowEvent],
+    matches: Sequence[Match],
+) -> list[MatchHistoryRow]:
+    """Build a chronological list of all matches from start to end."""
+    ordered_shows = sorted(show_events, key=lambda event: event.show_order)
+    grouped = _group_matches_by_show(ordered_shows, matches)
+
+    history: list[MatchHistoryRow] = []
+    for event in ordered_shows:
+        for match in grouped.get(event.show_event_id, []):
+            participants = tuple(member for team in match.teams for member in team if member)
+            team_sizes = "v".join(str(len(team)) for team in match.teams if team)
+            format_label = team_sizes or f"{match.num_teams}x{match.wrestlers_per_team}"
+            history.append(
+                MatchHistoryRow(
+                    show_order=event.show_order,
+                    show_name=event.show_name,
+                    date=event.date,
+                    show_note=event.note,
+                    match_order=match.match_order,
+                    match_type=match.match_type,
+                    format_label=format_label,
+                    num_teams=match.num_teams,
+                    wrestlers_per_team=match.wrestlers_per_team,
+                    matchup=match.matchup,
+                    reward=match.reward,
+                    result_status=match.result_status,
+                    winners=match.winners,
+                    note=match.note,
+                    participants=participants,
+                )
+            )
+    return history
+
+
+def filter_match_history(
+    rows: Sequence[MatchHistoryRow],
+    *,
+    wrestlers: Sequence[str] = (),
+    match_all_wrestlers: bool = False,
+    show_name: str = "All",
+    result_status: str = "All",
+    newest_first: bool = False,
+) -> list[MatchHistoryRow]:
+    """Filter chronological match history by wrestlers, show, result, and order."""
+    selected_wrestlers = {name for name in wrestlers if name}
+    filtered: list[MatchHistoryRow] = []
+
+    for row in rows:
+        if selected_wrestlers:
+            participant_set = set(row.participants)
+            if match_all_wrestlers:
+                if not selected_wrestlers.issubset(participant_set):
+                    continue
+            elif not selected_wrestlers.intersection(participant_set):
+                continue
+
+        if show_name != "All" and row.show_name != show_name:
+            continue
+        if result_status != "All" and row.result_status != result_status:
+            continue
+
+        filtered.append(row)
+
+    if newest_first:
+        filtered.reverse()
+    return filtered
 
 
 def _normalize_teams(teams: Sequence[Sequence[str]]) -> list[list[str]]:
