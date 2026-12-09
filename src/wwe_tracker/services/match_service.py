@@ -321,18 +321,14 @@ class MatchHistoryRow:
         return {
             "Show #": self.show_order,
             "Show": self.show_name,
-            "Date": self.date,
             "Match #": self.match_order,
             "Match Type": self.match_type,
             "Format": self.format_label,
-            "Teams": self.num_teams,
-            "Per Team": self.wrestlers_per_team,
             "Matchup": self.matchup,
             "Reward": self.reward,
             "Result": self.result_status,
             "Winner(s)": self.winners,
             "Note": self.note,
-            "Show Note": self.show_note,
         }
 
 

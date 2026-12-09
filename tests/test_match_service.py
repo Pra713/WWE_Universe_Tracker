@@ -200,7 +200,9 @@ def test_build_and_filter_match_history_by_wrestlers(tmp_path: Path) -> None:
 
     rows = build_match_history(repo.load_show_events(), repo.load_matches())
     assert [(r.show_order, r.match_order) for r in rows] == [(1, 1), (1, 2), (2, 1)]
-    assert rows[0].to_table_row()["Show Note"] == "Season opener"
+    table_row = rows[0].to_table_row()
+    for hidden in ("Date", "Teams", "Per Team", "Show Note"):
+        assert hidden not in table_row
     assert rows[2].to_table_row()["Format"] == "2v2"
 
     # Single wrestler filter
